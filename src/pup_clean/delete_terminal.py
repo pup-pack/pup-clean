@@ -14,6 +14,7 @@ def print_cleanup_plan(
     targets: Sequence[CleanupTarget],
     *,
     delete: bool,
+    generated: bool = False,
 ) -> None:
     """Print the repository cleanup plan.
 
@@ -21,6 +22,7 @@ def print_cleanup_plan(
         context (RepositoryContext): The repository context.
         targets (Sequence[CleanupTarget]): The list of cleanup targets.
         delete (bool): Whether to actually delete the targets or just perform a dry run.
+        generated (bool): Whether source-discovered artifacts are included.
 
     Returns:
         None
@@ -30,6 +32,8 @@ def print_cleanup_plan(
     print(f"[pup-clean] {mode}")
     print(f"[pup-clean] repo: {context.repo_name}")
     print(f"[pup-clean] root: {context.root}")
+    scope = "included (--generated)" if generated else "excluded (use --generated)"
+    print(f"[pup-clean] source-discovered artifacts: {scope}")
     print()
 
     if not targets:
@@ -46,4 +50,5 @@ def print_cleanup_plan(
     print(f"[pup-clean] summary: {len(targets)} cleanup target(s)")
 
     if not delete:
-        print("[pup-clean] nothing deleted; rerun with --delete to apply cleanup")
+        flags = "--generated --delete" if generated else "--delete"
+        print(f"[pup-clean] nothing deleted; rerun with {flags} to apply cleanup")

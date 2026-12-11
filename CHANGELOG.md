@@ -13,7 +13,21 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ### Changed
 
+- Intentional safety change: cleanup now includes only `cleanup_defaults.toml`
+  targets by default. Source inspection runs only with the new `--generated`
+  flag, including in recursive mode. Source-discovered data, databases, and
+  images may contain valuable persistent data and should be reviewed first.
+- Positional targets cannot bypass this opt-in. Dry run remains the default;
+  all deletion requires `--delete`. Terminal reporting shows the selected scope.
+
+---
+
+## [0.3.0] - 2026-12-11
+
+### Changed
+
 - Updated to new standard files with uvx pup-up.
+- Updated contributing / developer documentation.
 - Added --recursive option.
 
 ---
@@ -115,7 +129,8 @@ uvx pup-clean@latest --delete
 Required:
 
 1. Update GitHub Actions and pin all action references to specific vx.y.z immutable SHAs.
-2. Then audit the resulting GitHub configuration for security findings (informational/ignored and some suppressed are still fine)
+2. Then audit the resulting GitHub configuration for security findings
+   (informational/ignored and some suppressed are still fine)
 3. Validate CITATION.cff.
 4. Validate pyproject.toml.
 
@@ -133,7 +148,7 @@ If Mac/linux, use `bash sit.sh`.
 ./sit.ps1
 ```
 
-Preview documentation site. Click the provided web address (http://localhost:8000).
+Preview documentation site. Click the provided web address <http://localhost:8000>.
 Hit CTRL+c to quit.
 
 ```shell
@@ -177,7 +192,8 @@ git push origin :refs/tags/vX.Z.Y
 
 ## Links
 
-[Unreleased]: https://github.com/pup-pack/pup-clean/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/pup-pack/pup-clean/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/pup-pack/pup-clean/releases/tag/v0.3.0
 [0.2.0]: https://github.com/pup-pack/pup-clean/releases/tag/v0.2.0
 [0.1.3]: https://github.com/pup-pack/pup-clean/releases/tag/v0.1.3
 [0.1.1]: https://github.com/pup-pack/pup-clean/releases/tag/v0.1.1

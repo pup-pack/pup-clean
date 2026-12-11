@@ -6,11 +6,15 @@ dispatches repository cleanup behavior.
 Commands:
 uv run pup-clean
 uv run pup-clean --delete
+uv run pup-clean --recursive
+uv run pup-clean --recursive --delete
 
 Equivalent uvx usage after release:
 uvx pup-clean
 uvx pup-clean@latest
 uvx pup-clean --delete
+uvx pup-clean --recursive
+uvx pup-clean --recursive --delete
 """
 
 import argparse
@@ -26,9 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser."""
     parser = argparse.ArgumentParser(
         prog="pup-clean",
-        description=(
-            "Identify and remove known generated and disposable repository artifacts."
-        ),
+        description="Identify and remove known disposable repository artifacts.",
     )
 
     parser.add_argument(
@@ -37,7 +39,9 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Repository root to clean. Defaults to the nearest parent "
-            "directory containing .git, or the current directory."
+            "directory containing .git, or the current directory. "
+            "With --recursive, specifies the directory in which to "
+            "search for Git repositories. Defaults to the current directory."
         ),
     )
 
@@ -47,6 +51,24 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "Delete detected cleanup targets. Without this flag, "
             "pup-clean performs a dry run only."
+        ),
+    )
+
+    parser.add_argument(
+        "--generated",
+        action="store_true",
+        help=(
+            "Include source-discovered artifacts. These may contain valuable "
+            "data; review the dry run before deletion with --delete."
+        ),
+    )
+
+    parser.add_argument(
+        "--recursive",
+        action="store_true",
+        help=(
+            "Search for Git repositories beneath the specified root "
+            "or current directory and clean each repository independently."
         ),
     )
 
@@ -78,6 +100,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     return clean.run(
         root=args.root,
         delete=args.delete,
+        recursive=args.recursive,
+        generated=args.generated,
         paths=tuple(args.paths),
     )
 
