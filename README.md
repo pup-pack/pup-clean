@@ -24,105 +24,135 @@ width="110">
 
 ## Purpose
 
-`pup-clean` prepares professional Python repositories for release, distribution,
-reuse, or publication.
+`pup-clean` helps clean known disposable development artifacts from Python
+repositories to save space and recreate a clean environment.
 
-It removes known disposable development artifacts and inspects project source
-code to discover generated data, database, and image artifacts that may not
-belong in the cleaned repository.
+Default cleanup includes only targets defined in `cleanup_defaults.toml`.
+
+Clean a single repository or recursively clean an entire collection of
+Git repositories.
 
 Dry run is the default.
-
 Nothing is deleted unless `--delete` is provided.
 
 ## Clean a Repository
 
-```shell
-# see what would be removed (dry run, the default)
-uvx pup-clean
+Run from a repository folder.
 
-# use the latest published version
+```shell
+# preview cleanup targets (dry run, the default)
 uvx pup-clean@latest
 
-# remove all detected generated artifacts (CAUTION: DESTRUCTIVE)
-uvx pup-clean --delete
+# delete detected cleanup targets (CAUTION: DESTRUCTIVE)
+uvx pup-clean@latest --delete
+
+# include source-discovered artifacts in the preview
+uvx pup-clean@latest --generated
+
+# delete them only after reviewing the preview
+uvx pup-clean@latest --generated --delete
 
 # preview only specified cleanup targets
-uvx pup-clean project.log data/prepared/sales.csv
+uvx pup-clean@latest project.log .venv
 
-# delete only specified detected cleanup targets (CAUTION: DESTRUCTIVE)
-uvx pup-clean --delete project.log data/prepared/sales.csv docs/images/sales_by_region.png
+# delete only specified detected cleanup targets
+uvx pup-clean@latest --delete project.log .venv
 ```
 
-## Developer Command Reference
+## Clean Multiple Repositories
 
-<details>
-<summary>Show command reference</summary>
+Use `--recursive` to discover and clean Git repositories beneath a directory.
+Each repository is processed independently using the same cleanup rules.
 
-### In a machine terminal
-
-Open a machine terminal where you want the project:
+Run from an organization folder or a directory containing multiple repositories.
 
 ```shell
-git clone https://github.com/pup-pack/pup-clean
+# preview cleanup across repositories
+uvx pup-clean@latest --recursive
 
-cd pup-clean
-code .
+# delete detected cleanup targets across repositories (CAUTION: DESTRUCTIVE)
+uvx pup-clean@latest --recursive --delete
+
+# include source-discovered artifacts across repositories
+uvx pup-clean@latest --recursive --generated
+
+# preview cleanup across repositories in the parent directory
+uvx pup-clean@latest --recursive --root ..
+
+# preview cleanup across repositories in a specified directory
+uvx pup-clean@latest --recursive --root ~/repos
+
+# preview only virtual environments across repositories
+uvx pup-clean@latest --recursive .venv
 ```
 
-### In a VS Code terminal
+Recursive discovery stops at repository boundaries and does not follow symbolic
+links or directory junctions. An aggregate summary reports repositories
+processed, cleanup targets, and failures.
+
+Use `uvx` rather than `uv run` when deleting virtual environments to avoid
+running the utility from an environment being removed.
+
+## Clean Generated Artifacts (Opt-In)
+
+Use `--generated` to extend cleanup beyond known development artifacts.
+
+`pup-clean` inspects Python source code under `src/` to identify
+statically resolvable output paths for generated data files, databases,
+charts, and images.
+
+This is useful when preparing reproducible projects for release,
+distribution, archival, or reuse.
 
 ```shell
-uv self update
-uv python pin 3.15
-uv python install
-uv lock --upgrade
-uv sync
+# preview known and source-discovered artifacts
+uvx pup-clean@latest --generated
 
-uv run pre-commit install
-uv run pre-commit autoupdate
-
-git add -A
-uv run pre-commit run --all-files
-# repeat if changes were made
-uv run pre-commit run --all-files
-
-# run locally to test and see all detected cleanup targets
-uv run pup-clean
-
-# delete all detected cleanup targets (CAUTION: DESTRUCTIVE)
-uv run pup-clean --delete
-
-# preview only specified cleanup targets
-uv run pup-clean project.log data/prepared/sales.csv
-
-# delete only specified detected cleanup targets (CAUTION: DESTRUCTIVE)
-uv run pup-clean --delete project.log data/prepared/sales.csv docs/images/sales_by_region.png
-
-# types, tests, docs
-uv run ty check
-uv run python -m pytest
-uv run python -m zensical build
-
-# save progress
-git add -A
-git commit -m "update"
-git push -u origin main
+# delete known and source-discovered artifacts
+uvx pup-clean@latest --generated --delete
 ```
 
-</details>
+Generated artifacts may contain valuable persistent data.
+Source inspection identifies potential outputs but does not establish
+whether they are disposable or reproducible.
 
-## Documentation
+Review the dry-run results before deleting these artifacts.
 
-- [Documentation](https://pup-pack.github.io/pup-clean/)
+## Command Options
+
+| Option        | Description                                                                |
+| ------------- | -------------------------------------------------------------------------- |
+| `--help`      | Display command help.                                                      |
+| `--root PATH` | Specify the repository or recursive search root.                           |
+| `--recursive` | Discover and process Git repositories recursively.                         |
+| `--generated` | Include source-discovered artifacts; review valuable data before deletion. |
+| `--delete`    | Apply cleanup. Without this flag, nothing is deleted.                      |
+| `paths ...`   | Restrict cleanup to specified repository-relative targets.                 |
+
+Positional paths only filter eligible targets; they cannot enable source inspection
+or bypass `--generated`.
+All flags compose with `--root` and `--recursive`.
+
+Always review the dry-run results before applying cleanup.
 
 ## Annotations
 
 [.annotations/annotations.md](https://github.com/pup-pack/pup-clean/blob/main/.annotations/annotations.md)
 
+## Changelog
+
+[Changelog](https://github.com/pup-pack/pup-clean/blob/main/CHANGELOG.md)
+
 ## Citation
 
 [CITATION.cff](https://github.com/pup-pack/pup-clean/blob/main/CITATION.cff)
+
+## Documentation
+
+- [Documentation](https://pup-pack.github.io/pup-clean/)
+- [Contributing](https://github.com/pup-pack/pup-clean/blob/main/CONTRIBUTING.md)
+- [cleanup_defaults](https://github.com/pup-pack/pup-clean/blob/main/src/pup_clean/data/cleanup_defaults.toml)
+- [generated_defaults](https://github.com/pup-pack/pup-clean/blob/main/src/pup_clean/data/generated_defaults.toml)
 
 ## License
 

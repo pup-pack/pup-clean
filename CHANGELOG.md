@@ -11,6 +11,25 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Changed
+
+- Intentional safety change: cleanup now includes only `cleanup_defaults.toml`
+  targets by default. Source inspection runs only with the new `--generated`
+  flag, including in recursive mode. Source-discovered data, databases, and
+  images may contain valuable persistent data and should be reviewed first.
+- Positional targets cannot bypass this opt-in. Dry run remains the default;
+  all deletion requires `--delete`. Terminal reporting shows the selected scope.
+
+---
+
+## [0.3.0] - 2026-12-11
+
+### Changed
+
+- Updated to new standard files with uvx pup-up.
+- Updated contributing / developer documentation.
+- Added --recursive option.
+
 ---
 
 ## [0.2.0] - 2026-08-26
@@ -65,7 +84,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Added removal of known generated development artifacts such as `project.log`,
   coverage output, caches, build artifacts, and generated documentation output.
 - Added Python source inspection to discover project-specific
-   generated data, database, and image artifacts.
+  generated data, database, and image artifacts.
 - Added static path resolution for generated artifacts referenced through literals,
   `Path` objects, and simple path composition.
 - Added conservative cleanup behavior that deletes only explicitly configured
@@ -84,11 +103,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   - **PATCH** - fixes, documentation, tooling
 - Versions are driven by git tags.
 - Tag `vX.Y.Z` to release.
-- Docs are deployed per version tag and aliased to **latest**.
 
-## Release Procedure
+## Release Procedure (Required)
 
-Follow these steps when creating a new release.
+Follow these steps exactly when creating a new release.
 
 ### Task 1. Update release metadata
 
@@ -96,26 +114,52 @@ Follow these steps when creating a new release.
 2. Update `CHANGELOG.md`: move from unreleased, add entry, update links
 3. Update `pyproject.toml`: update `[tool.hatch.version] fallback-version`
 
-### Task 2. Validate
+### Task 2. Set Up & Validate
+
+Recommended on Windows. Keep tools updated and check Markdown (requires extra tooling).
+
+```shell
+git update-git-for-windows
+uv self update
+npx markdownlint-cli2 --fix
+uvx pup-clean@latest
+uvx pup-clean@latest --delete
+```
+
+Required:
+
+1. Update GitHub Actions and pin all action references to specific vx.y.z immutable SHAs.
+2. Then audit the resulting GitHub configuration for security findings
+   (informational/ignored and some suppressed are still fine)
+3. Validate CITATION.cff.
+4. Validate pyproject.toml.
+
+```shell
+uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
+uvx zizmor@latest .github/
+uvx cffconvert --validate
+uvx --with packaging validate-pyproject pyproject.toml
+```
+
+Always last. Get situated for release.
+If Mac/linux, use `bash sit.sh`.
+
+```shell
+./sit.ps1
+```
+
+Preview documentation site. Click the provided web address <http://localhost:8000>.
+Hit CTRL+c to quit.
+
+```shell
+uv run python -m zensical serve
+```
+
+Verify build.
 
 <!-- markdownlint-disable MD013 -->
 
 ```shell
-uv lock --upgrade
-uv sync
-uv run pre-commit install
-
-uv run pup-clean
-
-git add -A
-uv run pre-commit run --all-files
-# rerun if changes made
-uv run pre-commit run --all-files
-
-uv run python -m pytest
-uv run ty check
-uv run python -m zensical build
-
 uv run python -c "import shutil; from pathlib import Path; shutil.rmtree(Path('dist'), ignore_errors=True)"
 
 uv build
@@ -148,7 +192,8 @@ git push origin :refs/tags/vX.Z.Y
 
 ## Links
 
-[Unreleased]: https://github.com/pup-pack/pup-clean/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/pup-pack/pup-clean/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/pup-pack/pup-clean/releases/tag/v0.3.0
 [0.2.0]: https://github.com/pup-pack/pup-clean/releases/tag/v0.2.0
 [0.1.3]: https://github.com/pup-pack/pup-clean/releases/tag/v0.1.3
 [0.1.1]: https://github.com/pup-pack/pup-clean/releases/tag/v0.1.1

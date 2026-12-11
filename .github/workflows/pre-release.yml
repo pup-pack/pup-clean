@@ -1,7 +1,7 @@
 # ============================================================
 # .github/workflows/pre-release.yml (ALL-PY-SRC-PYPI-REPOS)
 # ============================================================
-# Updated: 2026-08-18
+# Updated: 2026-12-06
 #
 # WHY: Validate tagged Python package artifacts before release.
 # REQ: Reusable by PyPI package repositories.
@@ -32,14 +32,15 @@ jobs:
       # ============================================================
 
       - name: A1) Checkout repository with full history and tags
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # WHY: hatch-vcs needs full history to derive version from tags.
           fetch-tags: true
           ref: ${{ github.ref }}
+          persist-credentials: false
 
       - name: A2) Install uv (with caching)
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           # WHY: Cache uv-managed artifacts for faster subsequent runs.
@@ -92,7 +93,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          TAG="${{ steps.ver.outputs.plain }}"
+          TAG="${STEPS_VER_OUTPUTS_PLAIN}"
           echo "Tag version: $TAG"
           ls dist
 
@@ -102,6 +103,8 @@ jobs:
           fi
 
           echo "Artifact version matches tag."
+        env:
+          STEPS_VER_OUTPUTS_PLAIN: ${{ steps.ver.outputs.plain }}
 
       - name: B5) Install dependencies from committed lockfile
         run: uv sync --frozen
@@ -113,7 +116,7 @@ jobs:
         # WHY: Confirm wheel and sdist metadata are valid before publishing.
 
       - name: B7) Upload built distribution artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/*
