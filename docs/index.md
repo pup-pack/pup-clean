@@ -185,3 +185,4 @@ Repository detection and safe repository-relative path handling are provided by
 - [PyPI Package](https://pypi.org/project/pup-clean/)
 - [Contributing](https://github.com/pup-pack/pup-clean/blob/main/CONTRIBUTING.md)
 - [Changelog](https://github.com/pup-pack/pup-clean/blob/main/CHANGELOG.md)
+- [Alternatives](./alternatives.md)
