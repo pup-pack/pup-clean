@@ -1,7 +1,7 @@
 # ============================================================
 # .github/workflows/release-pypi.yml (ALL-PY-SRC-PYPI-REPOS)
 # ============================================================
-# Updated: 2026-12-11 ADD RETRY
+# Updated: 2026-12-11
 #
 # WHY: Publish a tagged Python package release to PyPI.
 # REQ: Trigger ONLY on version tags like v1.2.3.
@@ -117,6 +117,7 @@ jobs:
         run: sleep 30
 
       - name: B3) Retry GitHub Release and upload artifacts
+        id: github-release-retry
         if: steps.github-release.outcome == 'failure'
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
@@ -133,5 +134,46 @@ jobs:
           make_latest: true
 
       - name: B4) Publish to PyPI with Trusted Publishing
+        id: pypi-publish
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         # OBS: Uploads dist/* by default; the downloaded artifact lands in dist/.
+
+      # ============================================================
+      # C) FAILURE GUIDANCE
+      # ============================================================
+
+      # WHY: Provide actionable recovery guidance without requiring
+      # maintainers to interpret lengthy third-party action logs.
+
+      - name: C1) Report GitHub Release failure
+        if: failure() && steps.github-release-retry.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "::error title=GitHub Release failed::Release creation failed after retry. PyPI publication was not attempted."
+          {
+            echo "## GitHub Release failed"
+            echo ""
+            echo "- Check [GitHub Status](https://www.githubstatus.com/)."
+            echo "- Review the failed release step."
+            echo "- Check for an existing or partially created release."
+            echo "- Resolve the issue and re-run failed jobs."
+            echo "- Do not delete or recreate the tag solely to retry."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: C2) Report PyPI publication failure
+        if: failure() && steps.pypi-publish.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "::error title=PyPI publication failed::Check publishing permissions, package availability, and external service status."
+          {
+            echo "## PyPI publication failed"
+            echo ""
+            echo "- Check [PyPI Status](https://status.python.org/)."
+            echo "- Check [Sigstore Status](https://status.sigstore.dev/)."
+            echo "- Check [GitHub Status](https://www.githubstatus.com/)."
+            echo "- Review the failed publishing step."
+            echo "- Verify which distribution files already exist on PyPI."
+            echo "- Verify Trusted Publishing configuration if authentication failed."
+            echo "- Resolve the issue before re-running failed jobs."
+            echo "- Do not delete or recreate the tag solely to retry."
+          } >> "$GITHUB_STEP_SUMMARY"
