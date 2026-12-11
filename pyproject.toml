@@ -1,7 +1,7 @@
 # ============================================================
 # pyproject.toml
 # ============================================================
-# Updated 2026-12-05 to follow Python packaging best practices.
+# Updated 2026-12-11 to follow Python packaging best practices.
 # See: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
 # Validate:
 # uvx --with packaging validate-pyproject pyproject.toml
@@ -34,12 +34,12 @@ build-backend = "hatchling.build"
 # === 1. PROJECT IDENTITY ===
 
 name = "pup-clean"
-dynamic = ["version"]                                                                                                         # WHY: Version is computed from git tags at build time.
+dynamic = ["version"] # WHY: Version is computed from git tags at build time.
 description = "Clean disposable Python development artifacts with opt-in source-discovered cleanup."
 readme = "README.md"
 
-
 # === 2. PROJECT ATTRIBUTION ===
+
 requires-python = ">=3.15"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -61,14 +61,17 @@ classifiers = [
     "Typing :: Typed",
 ]
 keywords = [
-    "repository-cleanup",
-    "project-templates",
-    "python-projects",
-    "developer-tooling",
     "command-line-tool",
+    "developer-tooling",
+    "generated-artifacts",
     "python",
+    "python-projects",
+    "release-engineering",
+    "repository-cleanup",
+    "repository-maintenance",
+    "software-automation",
+    "uv",
     "uvx",
-    "automation",
 ]
 
 # === 4. PROJECT RUNTIME ===
@@ -105,6 +108,7 @@ dev = [
     "ruff",       # WHY: Fast linting and formatting for Python code.
     "ty",         # WHY: Type checking for static analysis and type safety.
 ]
+
 docs = [
     # REQ.DOCS.DEPS: External packages used to generate project documentation.
     "zensical",

@@ -11,6 +11,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated README.md and project metadata files.
+
 ---
 
 ## [0.3.0] - 2026-12-11
@@ -165,7 +169,7 @@ uvx twine check dist/*
 
 <!-- markdownlint-enable MD013 -->
 
-### Task 4. Commit, push, tag
+### Task 3. Commit, push, tag
 
 ```shell
 git add .
@@ -180,11 +184,41 @@ git tag vX.Y.Z -m "X.Y.Z"
 git push origin vX.Y.Z
 ```
 
-## Only As Needed (delete a tag)
+### Task 4. Verify Publication
+
+Verify that the GitHub Release and PyPI publication succeeded.
+
+## Release Recovery (Only As Needed)
+
+If PyPi publication workflow fails,
+check the workflow logs and service status:
+
+- <https://www.githubstatus.com/>
+- <https://status.python.org/>
+- <https://status.sigstore.dev/>
+
+Check whether the GitHub Release and PyPI distributions already exist
+before retrying.
+
+Re-run failed jobs from the GitHub Actions tab.
+If the rerun option is unavailable, use the GitHub CLI.
+Select the appropriate failed release run when prompted.
 
 ```shell
-git tag -d vX.Z.Y
-git push origin :refs/tags/vX.Z.Y
+gh run list --workflow release-pypi.yml --limit 5
+gh run rerun --failed
+```
+
+Preserve existing version tags when retrying publication.
+
+## Delete an Incorrect Tag (Only As Needed)
+
+Use only to correct an erroneous tag, not to retry a failed workflow.
+Do not reuse versions already published to PyPI or archived by Zenodo.
+
+```shell
+git tag -d vX.Y.Z
+git push origin :refs/tags/vX.Y.Z
 ```
 
 ## Links

@@ -20,20 +20,39 @@ src="https://raw.githubusercontent.com/pup-pack/pup-clean/main/docs/images/pup.p
 alt="pup logo"
 width="110">
 
-> Opinionated professional Python repository cleaner
+> Clean Python repositories safely before release, distribution, or archival.
 
 ## Purpose
 
-`pup-clean` helps clean known disposable development artifacts from Python
-repositories to save space and recreate a clean environment.
+`pup-clean` removes disposable development artifacts from Python repositories
+to reclaim disk space, recreate clean environments, and prepare projects
+for release, distribution, or archival.
+
+## Features
+
+- Preview cleanup targets without deleting files.
+- Remove configured disposable development artifacts.
+- Clean individual repositories or entire collections of Git repositories.
+- Optionally discover potential generated artifacts through source inspection.
+- Restrict cleanup by repository location or target path.
+- Run without a separate installation using `uvx`.
 
 Default cleanup includes only targets defined in `cleanup_defaults.toml`.
-
-Clean a single repository or recursively clean an entire collection of
-Git repositories.
-
 Dry run is the default.
 Nothing is deleted unless `--delete` is provided.
+
+## Quick Start
+
+| Command                                     | Purpose                                        |
+| ------------------------------------------- | ---------------------------------------------- |
+| `uvx pup-clean@latest`                      | Preview cleanup.                               |
+| `uvx pup-clean@latest --delete`             | Apply cleanup.                                 |
+| `uvx pup-clean@latest --recursive`          | Preview cleanup across repositories.           |
+| `uvx pup-clean@latest --recursive --delete` | Apply cleanup across repositories.             |
+| `uvx pup-clean@latest --generated`          | Preview including source-discovered artifacts. |
+| `uvx pup-clean@latest --help`               | Display command help.                          |
+
+Always review the preview before applying cleanup.
 
 ## Clean a Repository
 

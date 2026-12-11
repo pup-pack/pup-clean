@@ -35,11 +35,14 @@ abstract: >
   Dry run is the default, with explicit authorization required for deletion.
 
 keywords:
-  - repository-cleanup
-  - project-templates
-  - python-projects
-  - developer-tooling
   - command-line-tool
+  - developer-tooling
+  - generated-artifacts
   - python
+  - python-projects
+  - release-engineering
+  - repository-cleanup
+  - repository-maintenance
+  - software-automation
+  - uv
   - uvx
-  - automation
