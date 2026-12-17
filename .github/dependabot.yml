@@ -19,7 +19,7 @@
 # SEE: https://docs.github.com/code-security/dependabot
 # ============================================================
 
-version: 2
+version: 2 # Dependabot configuration version
 
 updates:
   - package-ecosystem: "github-actions"

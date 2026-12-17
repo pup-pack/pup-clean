@@ -14,7 +14,7 @@
 # - CycloneDX JSON: widely used by vulnerability-management and
 #   software-supply-chain security tooling.
 #
-# The generated SBOMs are generated artifacts rather than committed files.
+# OBS: SBOMs are workflow artifacts rather than committed files.
 # This avoids repository churn while preserving an SBOM for each
 # workflow execution.
 #
@@ -28,13 +28,23 @@
 #      exploitability assessment are separate analyses.
 # ============================================================
 
-# Name shown in the repository Actions tab.
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
 name: SBOM
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
 
 on:
   push:
     branches: [main] # WHY: Refresh SBOM metadata after changes reach main.
   workflow_dispatch: # WHY: Allow manual generation from the Actions tab.
+
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
 
 # REQ: Dependency submission requires repository write permission.
 # WHY: The SPDX step submits its dependency snapshot to GitHub's
@@ -47,13 +57,22 @@ concurrency:
   cancel-in-progress: true
   # WHY: Cancel a running action when new code is pushed to the same branch.
 
+# ============================================================
+# === JOBS ===
+# ============================================================
+
 jobs:
+
+  # ============================================================
+  # === JOB: SBOM ===
+  # ============================================================
+
   sbom:
     runs-on: ubuntu-latest
 
     steps:
       # ============================================================
-      # === A) ASSEMBLE: Checkout repository contents
+      # === STEPS: ASSEMBLE ===
       # ============================================================
 
       - name: A1) Checkout repository code
@@ -64,7 +83,7 @@ jobs:
         # dependency metadata to construct the SBOM.
 
       # ============================================================
-      # === B) BUILD: Generate machine-readable SBOM artifacts ===
+      # === STEPS: BUILD SBOM ARTIFACTS ===
       # ============================================================
       - name: B1) Generate SPDX JSON SBOM
         uses: step-security/sbom-action@eb16f44c4d6e93eb081c681c2be26df28c3ad79a # v0.24.3
@@ -122,7 +141,7 @@ jobs:
         # scan does not catalog the first output.
 
       # ============================================================
-      # === C) PUBLISH: Upload the generator records ===
+      # === STEPS: PUBLISH GENERATOR RECORDS ===
       # ============================================================
 
       - name: C1) Upload the SPDX generator record

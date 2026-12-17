@@ -77,7 +77,9 @@ keywords = [
 # === 4. PROJECT RUNTIME ===
 # REQ: Keep runtime dependencies minimal and focused on essential functionality.
 
-dependencies = ["pup-core>=0.2.0"]
+dependencies = [
+    "pup-core>=0.4.0"
+]
 
 # === 5. PROJECT URLS ===
 
@@ -158,3 +160,21 @@ default-groups = "all"
 
 # WHY: Allow time for newly published dependency releases to be evaluated.
 exclude-newer = "7 days"
+
+# WHY: Allow immediate adoption of internally maintained pup-core releases.
+exclude-newer-package = { pup-core = false }
+
+# REQ: Include in projects with Git-derived dynamic versions.
+# OBS: Omit from projects with fixed versions.
+# WHY: hatch-vcs computes the version at build time.
+#      uv reuses the editable build until a cache key changes.
+#      Rebuilding after commits or tag changes keeps installed
+#      version metadata consistent with Git history.
+# WHY: Setting cache-keys replaces uv's defaults, so explicitly
+#      include pyproject.toml to retain configuration detection.
+# OBS: Uncommitted source changes alone do not trigger a rebuild.
+# REQ: Commit before a recorded run to establish reproducibility.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { git = { commit = true, tags = true } },
+]

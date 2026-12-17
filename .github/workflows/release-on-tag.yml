@@ -21,12 +21,24 @@
 # SEE: https://help.zenodo.org/docs/github/describe-software/
 # ============================================================
 
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
+
 name: Release on Tag (MAJOR and MINOR only)
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
 
 on:
   push:
     tags:
       - "v*"
+
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
 
 permissions:
   contents: write
@@ -36,7 +48,16 @@ concurrency:
   cancel-in-progress: false
   # WHY: Prevent competing publication attempts for the same tag.
 
+# ============================================================
+# === JOBS ===
+# ============================================================
+
 jobs:
+
+  # ============================================================
+  # === JOB: RELEASE ===
+  # ============================================================
+
   release:
     name: Publish GitHub Release
     runs-on: ubuntu-latest
@@ -44,7 +65,7 @@ jobs:
 
     steps:
       # ============================================================
-      # === A) ASSEMBLE: Checkout code and set up environment ===
+      # === STEPS: ASSEMBLE ===
       # ============================================================
 
       - name: A1) Checkout repository code
@@ -54,7 +75,7 @@ jobs:
         # WHY: Required so all subsequent steps can access repo files.
 
       # ============================================================
-      # === B) CLASSIFY AND VALIDATE RELEASE TAG ===
+      # === STEPS: CLASSIFY RELEASE TAG ===
       # ============================================================
 
       - name: B1) Classify release tag
@@ -79,9 +100,13 @@ jobs:
             echo "Patch tag $TAG: no GitHub Release."
           fi
 
+      # ============================================================
+      # === STEPS: CHECK FOR EXISTING RELEASE ===
+      # ============================================================
+
       # WHY: PyPI repositories create their GitHub Release through
       # release-pypi.yml. Avoid competing release workflows.
-      - name: B2) Check for existing release
+      - name: C1) Check for existing release
         id: existing
         if: steps.classify.outputs.publish == 'true' && hashFiles('.github/workflows/release-pypi.yml') == ''
         env:
@@ -115,7 +140,11 @@ jobs:
           echo "::error::Unable to determine whether release $TAG exists."
           exit 1
 
-      - name: B3) Publish GitHub Release
+      # ============================================================
+      # === STEPS: DEPLOY/PUBLISH RELEASE ===
+      # ============================================================
+
+      - name: D1) Publish GitHub Release
         if: steps.classify.outputs.publish == 'true' && steps.existing.outputs.exists == 'false' && hashFiles('.github/workflows/release-pypi.yml') == ''
         env:
           GH_TOKEN: ${{ github.token }}
