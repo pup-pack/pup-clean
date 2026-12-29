@@ -1,7 +1,10 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .github/workflows/release-on-tag.yml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-12-11
+# Updated: 2026-12-23
 #
 # WHAT: Publish GitHub Releases for significant version tags.
 #
@@ -34,14 +37,14 @@ name: Release on Tag (MAJOR and MINOR only)
 on:
   push:
     tags:
-      - "v*"
+      - "v*" # WHY: Step B1 validates the full version and determines eligibility.
 
 # ============================================================
 # === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
 # ============================================================
 
 permissions:
-  contents: write
+  contents: write # WHY: Step B3 needs permission to create a GitHub Release.
 
 concurrency:
   group: release-on-tag-${{ github.ref }}
@@ -55,15 +58,16 @@ concurrency:
 jobs:
 
   # ============================================================
-  # === JOB: RELEASE ===
+  # === JOB: PUBLISH GITHUB RELEASE ===
   # ============================================================
 
   release:
     name: Publish GitHub Release
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 5 # WHY: Limit the time spent waiting for GitHub API calls.
 
     steps:
+
       # ============================================================
       # === STEPS: ASSEMBLE ===
       # ============================================================
@@ -71,11 +75,11 @@ jobs:
       - name: A1) Checkout repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
         # WHY: Required so all subsequent steps can access repo files.
 
       # ============================================================
-      # === STEPS: CLASSIFY RELEASE TAG ===
+      # === STEPS: VALIDATE TAG AND PUBLISH RELEASE ===
       # ============================================================
 
       - name: B1) Classify release tag
@@ -100,13 +104,9 @@ jobs:
             echo "Patch tag $TAG: no GitHub Release."
           fi
 
-      # ============================================================
-      # === STEPS: CHECK FOR EXISTING RELEASE ===
-      # ============================================================
-
       # WHY: PyPI repositories create their GitHub Release through
       # release-pypi.yml. Avoid competing release workflows.
-      - name: C1) Check for existing release
+      - name: B2) Check for existing release
         id: existing
         if: steps.classify.outputs.publish == 'true' && hashFiles('.github/workflows/release-pypi.yml') == ''
         env:
@@ -140,11 +140,7 @@ jobs:
           echo "::error::Unable to determine whether release $TAG exists."
           exit 1
 
-      # ============================================================
-      # === STEPS: DEPLOY/PUBLISH RELEASE ===
-      # ============================================================
-
-      - name: D1) Publish GitHub Release
+      - name: B3) Publish GitHub Release
         if: steps.classify.outputs.publish == 'true' && steps.existing.outputs.exists == 'false' && hashFiles('.github/workflows/release-pypi.yml') == ''
         env:
           GH_TOKEN: ${{ github.token }}
