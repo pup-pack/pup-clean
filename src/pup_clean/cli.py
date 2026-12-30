@@ -19,7 +19,11 @@ uvx pup-clean --recursive --delete
 
 import argparse
 from collections.abc import Sequence
+from importlib.metadata import version
 from pathlib import Path
+import sys
+
+from pup_core.base.errors import PupCoreError
 
 from pup_clean.commands import clean
 
@@ -33,6 +37,11 @@ def build_parser() -> argparse.ArgumentParser:
         description="Identify and remove known disposable repository artifacts.",
     )
 
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {version('pup-clean')}",
+    )
     parser.add_argument(
         "--root",
         type=Path,
@@ -97,13 +106,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    return clean.run(
-        root=args.root,
-        delete=args.delete,
-        recursive=args.recursive,
-        generated=args.generated,
-        paths=tuple(args.paths),
-    )
+    # WHY: A mistake such as a wrong path should give one clear line, not a traceback.
+    try:
+        return clean.run(
+            root=args.root,
+            delete=args.delete,
+            recursive=args.recursive,
+            generated=args.generated,
+            paths=tuple(args.paths),
+        )
+    except (PupCoreError, OSError, ValueError, RuntimeError) as exc:
+        print(f"[pup-clean] ERROR: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

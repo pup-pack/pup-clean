@@ -132,6 +132,7 @@ Recursive cleanup:
 | Option | Description |
 | --- | --- |
 | `--help` | Display command help. |
+| `--version` | Display the version. |
 | `--root PATH` | Specify the repository or recursive search root. |
 | `--recursive` | Discover and process Git repositories recursively. |
 | `--generated` | Include artifacts discovered through static Python source inspection. |
@@ -140,6 +141,7 @@ Recursive cleanup:
 
 Positional paths restrict cleanup to eligible targets.
 Source-discovered artifacts require `--generated`, even when explicitly named.
+A path that matches no cleanup target is reported.
 
 Combine options to control cleanup location, scope, eligibility,
 target selection, and execution.
@@ -180,9 +182,10 @@ Repository detection and safe repository-relative path handling are provided by
 
 ## See Also
 
+- [Alternatives](./alternatives.md)
 - [API Reference](./api.md)
 - [Source Repository](https://github.com/pup-pack/pup-clean)
 - [PyPI Package](https://pypi.org/project/pup-clean/)
 - [Contributing](https://github.com/pup-pack/pup-clean/blob/main/CONTRIBUTING.md)
 - [Changelog](https://github.com/pup-pack/pup-clean/blob/main/CHANGELOG.md)
-- [Alternatives](./alternatives.md)
+- [Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack)

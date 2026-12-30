@@ -22,6 +22,8 @@ width="110">
 
 > Clean Python repositories safely before release, distribution, or archival.
 
+Part of the PUP Pack (Professional Upkeep of Projects).
+
 ## Purpose
 
 `pup-clean` removes disposable development artifacts from Python repositories
@@ -142,6 +144,7 @@ Review the dry-run results before deleting these artifacts.
 | Option        | Description                                                                |
 | ------------- | -------------------------------------------------------------------------- |
 | `--help`      | Display command help.                                                      |
+| `--version`   | Display the version.                                                       |
 | `--root PATH` | Specify the repository or recursive search root.                           |
 | `--recursive` | Discover and process Git repositories recursively.                         |
 | `--generated` | Include source-discovered artifacts; review valuable data before deletion. |
@@ -150,6 +153,7 @@ Review the dry-run results before deleting these artifacts.
 
 Positional paths only filter eligible targets; they cannot enable source inspection
 or bypass `--generated`.
+A path that matches no cleanup target is reported.
 All flags compose with `--root` and `--recursive`.
 
 Always review the dry-run results before applying cleanup.
@@ -166,13 +170,20 @@ Always review the dry-run results before applying cleanup.
 
 [CITATION.cff](https://github.com/pup-pack/pup-clean/blob/main/CITATION.cff)
 
+## Contributing
+
+[CONTRIBUTING.md](https://github.com/pup-pack/pup-clean/blob/main/CONTRIBUTING.md)
+
 ## Documentation
 
 - [Documentation](https://pup-pack.github.io/pup-clean/)
-- [Contributing](https://github.com/pup-pack/pup-clean/blob/main/CONTRIBUTING.md)
 - [cleanup_defaults](https://github.com/pup-pack/pup-clean/blob/main/src/pup_clean/data/cleanup_defaults.toml)
 - [generated_defaults](https://github.com/pup-pack/pup-clean/blob/main/src/pup_clean/data/generated_defaults.toml)
 
 ## License
 
 [MIT](https://github.com/pup-pack/pup-clean/blob/main/LICENSE)
+
+## PUP Pack
+
+[Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack)

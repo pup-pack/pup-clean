@@ -22,6 +22,7 @@ import sys
 import tomllib
 from typing import Any
 
+from pup_core.base.errors import PupCoreError
 from pup_core.inspect.detect import detect_repository
 from pup_core.paths.safe import safe_repo_path
 
@@ -90,7 +91,7 @@ def run(
             paths=paths,
         )
 
-    except (OSError, ValueError, RuntimeError) as exc:
+    except (PupCoreError, OSError, ValueError, RuntimeError) as exc:
         print(f"[pup-clean] ERROR: {exc}", file=sys.stderr)
         return 1
 
@@ -111,6 +112,14 @@ def _clean_repository(
     if paths:
         selected_paths = set(paths)
         targets = tuple(target for target in targets if target.path in selected_paths)
+
+        # WHY: A mistyped path should not look like a repository that is already clean.
+        matched = {target.path for target in targets}
+        for path in sorted(selected_paths - matched):
+            print(
+                f"[pup-clean] NOTE: no cleanup target matches: {path}",
+                file=sys.stderr,
+            )
 
     if delete:
         _delete_cleanup_targets(repository.root, targets)
@@ -192,7 +201,7 @@ def _clean_recursive(
             )
             succeeded += 1
 
-        except (OSError, ValueError, RuntimeError) as exc:
+        except (PupCoreError, OSError, ValueError, RuntimeError) as exc:
             failed += 1
             print(
                 f"[pup-clean] ERROR: {repository_root}: {type(exc).__name__}: {exc}",

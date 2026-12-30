@@ -11,10 +11,26 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] - 2026-12-30
+
+### Added
+
+- `--version` option.
+- Note any path given that matches no cleanup target.
+
 ### Changed
 
-- Updated README.md and project metadata files.
-- Updated to pup-core v0.4.0
+- Updated README.md, docs/index.md, and project metadata files.
+- Updated to pup-core v0.7.2.
+- Updated `sit.ps1` and `sit.sh` to stop on type errors.
+
+### Fixed
+
+- `--recursive` continues with the other repositories when one cannot be inspected.
+- Report a missing `--root` in one clear line instead of a traceback.
+- sbom action provides inspectable artifacts
 
 ---
 
@@ -123,6 +139,8 @@ Recommended on Windows. Keep tools updated and check Markdown (requires extra to
 ```shell
 git update-git-for-windows
 uv self update
+
+$env:GITHUB_TOKEN = gh auth token
 uvx pup-clean@latest
 uvx pup-clean@latest --delete
 npx markdownlint-cli2 --fix
@@ -140,6 +158,8 @@ for security findings.
 Informational/ignored and some suppressed are fine.
 
 ```shell
+$env:GITHUB_TOKEN = gh auth token
+uvx pup-up@latest --write
 uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
 uvx zizmor@latest .github/
 ```
@@ -154,8 +174,7 @@ uvx --with packaging validate-pyproject pyproject.toml
 uvx pup-check@latest
 ```
 
-Preview documentation site. Click the provided web address <http://localhost:8000>.
-Hit CTRL+c to quit.
+Recommended. Check docs. CTRL+c to quit.
 
 ```shell
 uv run python -m zensical serve
@@ -170,6 +189,9 @@ uv run python -c "import shutil; from pathlib import Path; shutil.rmtree(Path('d
 
 uv build
 uvx twine check dist/*
+
+# run the built package (a preview; nothing is deleted)
+uvx --from (Get-Item dist/*.whl).FullName pup-clean
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -192,6 +214,11 @@ git push origin vX.Y.Z
 ### Task 4. Verify Publication
 
 Verify that the GitHub Release and PyPI publication succeeded.
+Confirm that PyPI serves the new version.
+
+```shell
+uvx pup-clean@latest --version
+```
 
 ## Release Recovery (Only As Needed)
 
@@ -228,7 +255,8 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/pup-pack/pup-clean/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/pup-pack/pup-clean/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/pup-pack/pup-clean/releases/tag/v0.4.0
 [0.3.0]: https://github.com/pup-pack/pup-clean/releases/tag/v0.3.0
 [0.2.0]: https://github.com/pup-pack/pup-clean/releases/tag/v0.2.0
 [0.1.3]: https://github.com/pup-pack/pup-clean/releases/tag/v0.1.3

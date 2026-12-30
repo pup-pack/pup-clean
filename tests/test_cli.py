@@ -5,6 +5,8 @@ Tests for cli.py - argument parsing and dispatch.
 
 from pathlib import Path
 
+from pup_core.base.errors import PupCoreError
+from pup_core.base.types import RepositoryContext
 import pytest
 from pytest import MonkeyPatch
 
@@ -94,3 +96,58 @@ def test_generated_retains_dry_run_default(recursive: bool) -> None:
     assert args.generated is True
     assert args.delete is False
     assert args.recursive is recursive
+
+
+def test_version_is_reported(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--version"])
+
+    assert excinfo.value.code == 0
+    assert capsys.readouterr().out.startswith("pup-clean ")
+
+
+def test_missing_root_reports_one_clear_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    missing = tmp_path / "does-not-exist"
+
+    assert main(["--root", str(missing)]) == 1
+
+    error = capsys.readouterr().err
+    assert error.startswith("[pup-clean] ERROR: ")
+    assert str(missing) in error
+    assert "Traceback" not in error
+
+
+def test_unmatched_path_is_reported(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / ".git").mkdir()
+
+    assert main(["--root", str(tmp_path), "nosuch"]) == 0
+
+    assert "no cleanup target matches: nosuch" in capsys.readouterr().err
+
+
+def test_recursive_continues_after_a_core_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    for name in ("a-bad", "b-good"):
+        (tmp_path / name / ".git").mkdir(parents=True)
+
+    real_detect = clean.detect_repository
+
+    def detect(root: Path | None = None) -> RepositoryContext:
+        if root is not None and root.name == "a-bad":
+            raise PupCoreError("cannot inspect")
+        return real_detect(root)
+
+    monkeypatch.setattr(clean, "detect_repository", detect)
+
+    assert main(["--root", str(tmp_path), "--recursive"]) == 1
+
+    output = capsys.readouterr().out
+    assert "repositories succeeded: 1" in output
+    assert "repositories failed: 1" in output
