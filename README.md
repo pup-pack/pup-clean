@@ -186,4 +186,5 @@ Always review the dry-run results before applying cleanup.
 
 ## PUP Pack
 
-[Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack)
+This command-line tool is part of the
+[Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack).
