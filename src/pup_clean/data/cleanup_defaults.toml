@@ -3,10 +3,12 @@
 # ============================================================
 # WHY: These targets are known generated Python/development artifacts.
 # OBS: pup-clean deletes these explicitly listed targets.
-# REQ: It will also inspect the code and delete generated artifacts.
+# REQ: List only files and folders that a tool can recreate exactly.
+#      Never list logs, such as project.log. A log is a record of
+#      a past run, so it may be important and cannot be recreated.
+# OBS: Source-discovered artifacts are separate and require --generated.
 
 files = [
-    "project.log",
     ".coverage",
 ]
 

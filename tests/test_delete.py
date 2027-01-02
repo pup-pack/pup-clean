@@ -31,7 +31,7 @@ def test_print_cleanup_plan_dry_run(
 
     targets = (
         CleanupTarget(
-            path=Path("project.log"),
+            path=Path(".coverage"),
             kind="file",
         ),
         CleanupTarget(
@@ -60,7 +60,7 @@ def test_print_cleanup_plan_dry_run(
     assert "[pup-clean] repo: example-project" in captured.out
     assert f"[pup-clean] root: {tmp_path}" in captured.out
 
-    assert "WOULD DELETE  project.log" in captured.out
+    assert "WOULD DELETE  .coverage" in captured.out
     assert "WOULD DELETE  data/prepared/results.csv" in captured.out
     assert "WOULD DELETE  docs/images/generated_chart.png" in captured.out
     assert "WOULD DELETE  .pytest_cache/" in captured.out
@@ -81,7 +81,7 @@ def test_print_cleanup_plan_delete(
 
     targets = (
         CleanupTarget(
-            path=Path("project.log"),
+            path=Path(".coverage"),
             kind="file",
         ),
         CleanupTarget(
@@ -103,7 +103,7 @@ def test_print_cleanup_plan_delete(
     captured = capsys.readouterr()
 
     assert "[pup-clean] DELETE" in captured.out
-    assert "DELETED       project.log" in captured.out
+    assert "DELETED       .coverage" in captured.out
     assert "DELETED       data/dw/sales.duckdb" in captured.out
     assert "DELETED       dist/" in captured.out
     assert "[pup-clean] summary: 3 cleanup target(s)" in captured.out

@@ -37,7 +37,7 @@ def test_clean_command_dry_run(
     assert exit_code == 0
     assert "[pup-clean] DRY RUN" in captured.out
 
-    assert "WOULD DELETE  project.log" in captured.out
+    assert "project.log" not in captured.out
     assert "WOULD DELETE  .coverage" in captured.out
     assert "WOULD DELETE  .mypy_cache/" in captured.out
     assert "WOULD DELETE  .pytest_cache/" in captured.out
@@ -92,7 +92,7 @@ def test_clean_command_write(
     assert exit_code == 0
     assert "[pup-clean] DELETE" in captured.out
 
-    assert "DELETED       project.log" in captured.out
+    assert "project.log" not in captured.out
     assert "DELETED       .coverage" in captured.out
     assert "DELETED       .mypy_cache/" in captured.out
     assert "DELETED       .pytest_cache/" in captured.out
@@ -102,7 +102,9 @@ def test_clean_command_write(
     assert "DELETED       htmlcov/" in captured.out
     assert "DELETED       site/" in captured.out
 
-    assert not (tmp_path / "project.log").exists()
+    # A log may be important and cannot be recreated.
+    assert (tmp_path / "project.log").read_text(encoding="utf-8") == "Log content"
+
     assert not (tmp_path / ".coverage").exists()
     assert not (tmp_path / ".mypy_cache").exists()
     assert not (tmp_path / ".pytest_cache").exists()
@@ -127,6 +129,23 @@ def test_clean_command_with_no_targets(
 
     assert exit_code == 0
     assert "[pup-clean] no cleanup targets found" in captured.out
+
+
+def test_log_is_preserved_when_named(
+    tmp_path: Path,
+    capsys: CaptureFixture[str],
+) -> None:
+    """Naming a log must not make it a cleanup target."""
+    log = tmp_path / "project.log"
+    log.write_text("Log content", encoding="utf-8")
+
+    exit_code = clean.run(root=tmp_path, delete=True, paths=(Path("project.log"),))
+
+    captured = capsys.readouterr()
+
+    assert exit_code == 0
+    assert "no cleanup target matches: project.log" in captured.err
+    assert log.read_text(encoding="utf-8") == "Log content"
 
 
 def _create_repository(root: Path) -> Path:
@@ -158,7 +177,7 @@ def test_recursive_dry_run(
     assert "[pup-clean] repositories found: 2" in captured.out
     assert "[pup-clean] repositories succeeded: 2" in captured.out
     assert "[pup-clean] repositories failed: 0" in captured.out
-    assert "cleanup targets (successful repositories): 6" in captured.out
+    assert "cleanup targets (successful repositories): 4" in captured.out
 
     # Repositories must be processed in alphabetical order.
     assert captured.out.index("[pup-clean] repo: repo-a") < (
@@ -191,12 +210,12 @@ def test_recursive_delete(
     assert exit_code == 0
     assert "[pup-clean] RECURSIVE DELETE SUMMARY" in captured.out
     assert "[pup-clean] repositories succeeded: 2" in captured.out
-    assert "cleanup targets (successful repositories): 6" in captured.out
+    assert "cleanup targets (successful repositories): 4" in captured.out
 
     for repo in (repo_a, repo_b):
         assert not (repo / ".venv").exists()
         assert not (repo / "site").exists()
-        assert not (repo / "project.log").exists()
+        assert (repo / "project.log").is_file()
         assert (repo / "README.md").is_file()
         assert (repo / ".git").is_dir()
 
@@ -400,7 +419,7 @@ def test_recursive_continues_after_repository_failure(
     assert "[pup-clean] repositories processed: 2" in captured.out
     assert "[pup-clean] repositories succeeded: 1" in captured.out
     assert "[pup-clean] repositories failed: 1" in captured.out
-    assert "cleanup targets (successful repositories): 3" in captured.out
+    assert "cleanup targets (successful repositories): 2" in captured.out
 
     assert (repo_a / ".venv").is_dir()
     assert not (repo_b / ".venv").exists()
@@ -618,4 +637,5 @@ def test_generated_cleanup_opt_in(
         for name in (*preserved, "README.md", "src/main.py"):
             assert (repo / name).is_file()
             assert name not in output
-        assert (repo / "project.log").exists() is (not delete or filtered)
+        assert (repo / "site").exists() is (not delete or filtered)
+        assert (repo / "project.log").is_file()

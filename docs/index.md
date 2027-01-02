@@ -43,10 +43,10 @@ uvx pup-clean@latest
 uvx pup-clean@latest --delete
 
 # preview specified cleanup targets
-uvx pup-clean@latest project.log .venv
+uvx pup-clean@latest .coverage .venv
 
 # delete specified detected cleanup targets
-uvx pup-clean@latest --delete project.log .venv
+uvx pup-clean@latest --delete .coverage .venv
 ```
 
 ### Source-Discovered Artifacts (Opt-In)

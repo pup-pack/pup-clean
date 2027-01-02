@@ -42,6 +42,7 @@ for release, distribution, or archival.
 Default cleanup includes only targets defined in `cleanup_defaults.toml`.
 Dry run is the default.
 Nothing is deleted unless `--delete` is provided.
+Logs, such as `project.log`, are never cleanup targets.
 
 ## Quick Start
 
@@ -74,10 +75,10 @@ uvx pup-clean@latest --generated
 uvx pup-clean@latest --generated --delete
 
 # preview only specified cleanup targets
-uvx pup-clean@latest project.log .venv
+uvx pup-clean@latest .coverage .venv
 
 # delete only specified detected cleanup targets
-uvx pup-clean@latest --delete project.log .venv
+uvx pup-clean@latest --delete .coverage .venv
 ```
 
 ## Clean Multiple Repositories
